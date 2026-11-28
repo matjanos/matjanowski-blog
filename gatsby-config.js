@@ -7,7 +7,7 @@ module.exports = {
       name: `Kuba Matjanowski`,
     },
     description: `Kuba Matjanowski portfolio site`,
-    siteUrl: `https://matjanowski.pl/`,
+    siteUrl: `https://blog.matjanowski.pl`,
     social: {
       twitter: `matjanos`,
     },
@@ -68,14 +68,66 @@ module.exports = {
     {
       resolve: `gatsby-plugin-manifest`,
       options: {
-        name: `Gatsby Starter Blog`,
-        short_name: `GatsbyJS`,
+        name: `Kuba Matjanowski`,
+        short_name: `Matjanowski`,
         start_url: `/`,
         background_color: `#ffffff`,
-        theme_color: `#663399`,
+        theme_color: `#F0563D`,
         display: `minimal-ui`,
         icon: `content/assets/profile.jpg`,
       },
-    }
+    },
+    `gatsby-plugin-sitemap`,
+    {
+      resolve: `gatsby-plugin-feed`,
+      options: {
+        query: `
+          {
+            site {
+              siteMetadata {
+                title
+                description
+                siteUrl
+              }
+            }
+          }
+        `,
+        feeds: [
+          {
+            serialize: ({ query: { site, allMarkdownRemark } }) => {
+              return allMarkdownRemark.nodes.map(node => {
+                const url = site.siteMetadata.siteUrl + node.fields.slug;
+                return Object.assign({}, node.frontmatter, {
+                  description: node.excerpt,
+                  date: node.frontmatter.date,
+                  url: url,
+                  guid: url,
+                  custom_elements: [{ "content:encoded": node.html }],
+                })
+              })
+            },
+            query: `
+              {
+                allMarkdownRemark(sort: { frontmatter: { date: DESC } }) {
+                  nodes {
+                    excerpt
+                    html
+                    fields {
+                      slug
+                    }
+                    frontmatter {
+                      title
+                      date
+                    }
+                  }
+                }
+              }
+            `,
+            output: "/rss.xml",
+            title: "Kuba Matjanowski Blog RSS Feed",
+          },
+        ],
+      },
+    },
   ],
 }

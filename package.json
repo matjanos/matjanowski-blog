@@ -13,25 +13,20 @@
   "dependencies": {
     "gatsby": "^5.16.0",
     "gatsby-plugin-feed": "^5.16.0",
-    "gatsby-plugin-google-analytics": "^5.16.0",
     "gatsby-plugin-google-tagmanager": "^5.16.0",
     "gatsby-plugin-image": "^3.16.0",
     "gatsby-plugin-manifest": "^5.16.0",
-    "gatsby-plugin-react-helmet": "^6.16.0",
     "gatsby-plugin-sharp": "^5.16.0",
     "gatsby-plugin-sitemap": "^6.16.0",
-    "gatsby-remark-copy-linked-files": "^6.16.0",
     "gatsby-remark-images": "^7.16.0",
     "gatsby-remark-prismjs": "^7.16.0",
     "gatsby-remark-responsive-iframe": "^6.16.0",
-    "gatsby-remark-smartypants": "^6.16.0",
     "gatsby-source-filesystem": "^5.16.0",
     "gatsby-transformer-remark": "^6.16.0",
     "gatsby-transformer-sharp": "^5.16.0",
     "prismjs": "^1.30.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-helmet": "^6.1.0",
     "react-icons": "^5.5.0",
     "react-loader-spinner": "^5.4.5",
     "react-markdown": "^8.0.7",
@@ -42,7 +37,7 @@
   "devDependencies": {
     "prettier": "^3.5.0"
   },
-  "homepage": "https://github.com/gatsbyjs/gatsby-starter-blog#readme",
+  "homepage": "https://github.com/matjanos/matjanowski-blog#readme",
   "keywords": [
     "gatsby"
   ],
@@ -50,7 +45,7 @@
   "main": "n/a",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gatsbyjs/gatsby-starter-blog.git"
+    "url": "git+https://github.com/matjanos/matjanowski-blog.git"
   },
   "scripts": {
     "build": "NODE_NO_WARNINGS=1 gatsby build",

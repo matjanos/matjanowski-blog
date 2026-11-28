@@ -12,16 +12,16 @@ type DataProps = {
 }
 
 const Blog: React.FC<PageProps<DataProps>> = ({
-    path,
     data,
     location
 }) => (
     <Layout title="Blog" location={location}>
-        <SEO title="Blog" />
-        <h1>{path}</h1>
+        <h1>Blog</h1>
         <PostsList data={data} />
     </Layout>
 )
+
+export const Head = () => <SEO title="Blog" />
 
 export default Blog
 

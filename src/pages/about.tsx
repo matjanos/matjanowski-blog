@@ -12,11 +12,10 @@ type DataProps = {
 }
 
 const MeComponent: React.FC<PageProps<DataProps>> = ({
-    path,
     location,
 }) => (
     <Layout title="About me" location={location}>
-        <h1>{path}</h1>
+        <h1>About Me</h1>
         <div style={{textAlign:'center', paddingBottom:'50px'}}>
             <Avatar/>
         </div>

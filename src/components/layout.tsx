@@ -46,11 +46,11 @@ const Layout = ({ location, title, children }) => {
       <footer>
         © {new Date().getFullYear()} Matjanowski
         <div className="socials">
-          <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/kubamatjanowski"><FaFacebookF /></a>
-          <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/matjanowski"><FaLinkedinIn /></a>
-          <a target="_blank" rel="noopener noreferrer" href="https://twitter.com/matjanos"><FaTwitter /></a>
-          <a target="_blank" rel="noopener noreferrer" href="https://github.com/matjanos"><FaGithub /></a>
-          <a href="mailto:kuba@matjanowski.pl "><SiGmail /></a>
+          <a aria-label="Facebook" target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/kubamatjanowski"><FaFacebookF /></a>
+          <a aria-label="LinkedIn" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/matjanowski"><FaLinkedinIn /></a>
+          <a aria-label="Twitter" target="_blank" rel="noopener noreferrer" href="https://twitter.com/matjanos"><FaTwitter /></a>
+          <a aria-label="GitHub" target="_blank" rel="noopener noreferrer" href="https://github.com/matjanos"><FaGithub /></a>
+          <a aria-label="Email" href="mailto:kuba@matjanowski.pl "><SiGmail /></a>
         </div>
       </footer>
     </div>
