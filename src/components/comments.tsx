@@ -1,5 +1,4 @@
-import { graphql,  useStaticQuery } from "gatsby"
-import React from "react"
+import React, { useState, useEffect } from "react"
 import { BiCommentError } from "react-icons/bi"
 import { ThreeDots } from "react-loader-spinner"
 import ReactMarkdown from "react-markdown"
@@ -10,12 +9,6 @@ interface CommentsProps {
   issueNo: number
 }
 
-interface CommentsState {
-  isLoaded: boolean
-  items: any[]
-  error: any
-}
-
 interface IComment {
   body: string
   date: Date
@@ -24,119 +17,35 @@ interface IComment {
   avatarUrl: string
 }
 
-export default class Comments extends React.Component<
-  CommentsProps,
-  CommentsState
-> {
-  issueNo: number
-  apiUrl = "https://api.github.com/repos/matjanos/matjanowski-blog/"
-  githubUrl = "https://github.com/matjanos/matjanowski-blog/"
-  renderers = {
-    code: ({ language, value }) => {
-      return (
-        <SyntaxHighlighter
-          style={vscDarkPlus}
-          language={language}
-          children={value}
-        />
-      )
-    },
-  }
+const apiUrl = "https://api.github.com/repos/matjanos/matjanowski-blog/"
+const githubUrl = "https://github.com/matjanos/matjanowski-blog/"
 
-  constructor(props) {
-    super(props)
-    this.issueNo = props.issueNo
-    this.state = {
-      error: null,
-      isLoaded: false,
-      items: [],
-    }
-  }
+const Comments: React.FC<CommentsProps> = ({ issueNo }) => {
+  const [items, setItems] = useState<any[]>([])
+  const [error, setError] = useState<any>(null)
+  const [isLoaded, setIsLoaded] = useState(false)
 
-  componentDidMount() {
-    this.getComments()
-  }
-
-  private getComments() {
-    fetch(`${this.apiUrl}issues/${this.issueNo}/comments`)
+  useEffect(() => {
+    if (!issueNo) return
+    fetch(`${apiUrl}issues/${issueNo}/comments`)
       .then(res => res.json())
       .then(
         result => {
-          this.setState({
-            isLoaded: true,
-            items: result,
-          })
+          setIsLoaded(true)
+          setItems(result)
         },
         error => {
-          this.setState({
-            isLoaded: true,
-            error,
-          })
+          setIsLoaded(true)
+          setError(error)
         }
       )
+  }, [issueNo])
+
+  if (!issueNo) {
+    return <div className="comment-info">Comments are disabled for this post.</div>
   }
 
-  renderComment(comment: IComment) {
-    return (
-      <div className="comment">
-        <header>
-          <a href={comment.authorUrl}>
-            <img src={comment.avatarUrl} className="comment-author-avatar" />
-            <span className="comment-author">{comment.authorName}</span>
-          </a>
-          <span className="comment-date">{comment.date.toDateString()}</span>
-        </header>
-        <span className="comment-body">
-          <ReactMarkdown
-            children={comment.body}
-            components={{
-              code({ children,className }) {
-                const match = /language-(\w+)/.exec(className || '') || []
-                return (
-                  <SyntaxHighlighter
-                    style={vscDarkPlus}
-                    language={match[1]}
-                    children={String(children).replace(/\n$/, '')}
-                  />
-                )
-              },
-            }}
-          />
-        </span>
-      </div>
-    )
-  }
-
-  renderAllComments(items: any[]) {
-    return items
-      .map(i => {
-        return {
-          body: i.body,
-          date: new Date(i.created_at),
-          authorName: i.user.login,
-          authorUrl: i.user.html_url,
-          avatarUrl: i.user.avatar_url,
-        }
-      })
-      .map(c => this.renderComment(c))
-  }
-
-  renderNewCommentLink() {
-    return (
-      <div className="link-wrapper">
-        <a
-          className="add-comment-lnk"
-          target="_blank"
-          rel="noopener noreferrer"
-          href={`${this.githubUrl}issues/${this.issueNo}`}
-        >
-          Add a comment with GitHub
-        </a>
-      </div>
-    )
-  }
-
-  renderLoading() {
+  if (!isLoaded) {
     return (
       <div className="comment-info">
         <ThreeDots radius={100} color="#F0563D" height={100} width={100} />
@@ -144,44 +53,78 @@ export default class Comments extends React.Component<
     )
   }
 
-  renderCommentsDisabled() {
+  if (error) {
+    return <span>Error on getting comments: {error.message || error}</span>
+  }
+
+  const renderNewCommentLink = () => (
+    <div className="link-wrapper">
+      <a
+        className="add-comment-lnk"
+        target="_blank"
+        rel="noopener noreferrer"
+        href={`${githubUrl}issues/${issueNo}`}
+      >
+        Add a comment with GitHub
+      </a>
+    </div>
+  )
+
+  if (!items.length) {
     return (
-      <div className="comment-info">Comments are disabled for this post.</div>
+      <div className="empty-state">
+        <div className="empty-state-icon">
+          {" "}
+          <BiCommentError />
+        </div>
+        {renderNewCommentLink()}
+      </div>
     )
   }
 
-  renderError(error: any) {
-    return <span>Error on getting comments: {error}</span>
-  }
+  const renderComment = (comment: IComment) => (
+    <div className="comment" key={comment.date.toISOString()}>
+      <header>
+        <a href={comment.authorUrl}>
+          <img src={comment.avatarUrl} className="comment-author-avatar" alt={comment.authorName} />
+          <span className="comment-author">{comment.authorName}</span>
+        </a>
+        <span className="comment-date">{comment.date.toDateString()}</span>
+      </header>
+      <span className="comment-body">
+        <ReactMarkdown
+          children={comment.body}
+          components={{
+            code({ children, className }) {
+              const match = /language-(\w+)/.exec(className || '') || []
+              return (
+                <SyntaxHighlighter
+                  style={vscDarkPlus}
+                  language={match[1]}
+                  children={String(children).replace(/\n$/, '')}
+                />
+              )
+            },
+          }}
+        />
+      </span>
+    </div>
+  )
 
-  render() {
-    if (!this.issueNo) {
-      return this.renderCommentsDisabled()
-    }
-    if (!this.state.isLoaded) {
-      return this.renderLoading()
-    }
-    if (this.state.error) {
-      return this.renderError(this.state.error)
-    }
-    if (this.state.items)
-      if (!this.state.items.length) {
-        return (
-          <div className="empty-state">
-            <div className="empty-state-icon">
-              {" "}
-              <BiCommentError />
-            </div>
-            {this.renderNewCommentLink()}
-          </div>
-        )
-      } else {
-        return (
-          <div className="comments-wrapper">
-            {this.renderNewCommentLink()}
-            {this.renderAllComments(this.state.items)}
-          </div>
-        )
-      }
-  }
+  const allComments = items.map(i => ({
+    body: i.body,
+    date: new Date(i.created_at),
+    authorName: i.user.login,
+    authorUrl: i.user.html_url,
+    avatarUrl: i.user.avatar_url,
+  }))
+
+  return (
+    <div className="comments-wrapper">
+      {renderNewCommentLink()}
+      {allComments.map(c => renderComment(c))}
+    </div>
+  )
 }
+
+export default Comments

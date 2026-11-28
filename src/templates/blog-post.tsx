@@ -5,6 +5,22 @@ import Layout from "../components/layout"
 import SEO from "../components/seo"
 import Comments from "../components/comments"
 
+class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props)
+    this.state = { hasError: false }
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+  render() {
+    if (this.state.hasError) {
+      return <div className="comment-info">Unable to load comments.</div>
+    }
+    return this.props.children
+  }
+}
+
 const BlogPostTemplate = ({ data, location }) => {
   const post = data.markdownRemark
   const siteTitle = data.site.siteMetadata?.title || `Title`
@@ -29,26 +45,15 @@ const BlogPostTemplate = ({ data, location }) => {
           dangerouslySetInnerHTML={{ __html: post.html }}
           itemProp="articleBody"
         />
-        <script
-          type="text/javascript"
-          src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js"
-          data-name="bmc-button"
-          data-slug="matjanowski"
-          data-color="#FFDD00"
-          data-emoji=""
-          data-font="Cookie"
-          data-text="Buy me a coffee"
-          data-outline-color="#000000"
-          data-font-color="#000000"
-          data-coffee-color="#ffffff"
-        ></script>
         <a href="https://www.buymeacoffee.com/matjanowski" target="_blank" rel="noopener noreferrer">
           <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style={{height: "60px", width: "217px", display: "block", margin: "0 auto"}} />
         </a>
         <hr />
       </article>
       <div className="comments">
-        <Comments issueNo={post.frontmatter.commentsIssueId} />
+        <ErrorBoundary>
+          <Comments issueNo={post.frontmatter.commentsIssueId} />
+        </ErrorBoundary>
       </div>
       <nav className="blog-post-nav">
         <ul
